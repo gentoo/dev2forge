@@ -107,7 +107,11 @@ def main(proxied_maints_json="proxied-maints.json", last_pr="proxied-maints-last
                             continue
                     maints[attributed_c["email"]] = attributed["login"]
                 last_pr_num = pr['number']
-        except requests.exceptions.HTTPError, requests.exceptions.RetryError:
+        except (
+            requests.exceptions.HTTPError,
+            requests.exceptions.RetryError,
+            requests.exceptions.ConnectionError,
+        ):
             import traceback
             traceback.print_exc()
             print('dumping found records')
