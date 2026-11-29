@@ -32,7 +32,7 @@ def main(proxied_maints_json="proxied-maints.json"):
 
                 pr_user = pr["user"]["login"]
                 if pr_user not in maints.values():
-                    commits = cb.commits(pr["number"])
+                    commits = list(cb.commits(pr["number"]))
                     if len(commits) == 0:
                         continue
 
