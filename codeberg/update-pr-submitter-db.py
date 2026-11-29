@@ -14,20 +14,32 @@ import requests
 from codebergapi import CodebergAPI
 
 
-def main(proxied_maints_json="proxied-maints.json"):
+def main(proxied_maints_json="proxied-maints.json", last_pr="proxied-maints-last-pr"):
     maints = {}
     try:
         with open(proxied_maints_json) as pm_f:
             maints = json.load(pm_f)
-    except (OSError, IOError):
+    except OSError:
         pass
+
+    start_page = 1
+    last_pr_num = 1
+    if last_pr is not None:
+        try:
+            with open(last_pr) as f:
+                last_pr_num = int(f.read().strip())
+                start_page = last_pr_num // 50
+        except OSError:
+            pass
 
     with open(os.path.expanduser("~/.codeberg-token")) as f:
         api_token = f.read().strip()
 
     with CodebergAPI("gentoo", "gentoo", api_token) as cb:
         try:
-            for pr in cb.pulls(state="all"):
+            for pr in cb.pulls(state="all", sort="oldest", page=start_page):
+                if pr['number'] <= last_pr_num:
+                    continue
                 print(f"PR #{pr['number']:04d}", end=" ", flush=True)
 
                 pr_user = pr["user"]["login"]
@@ -94,6 +106,7 @@ def main(proxied_maints_json="proxied-maints.json"):
                         if escape:
                             continue
                     maints[attributed_c["email"]] = attributed["login"]
+                last_pr_num = pr['number']
         except requests.exceptions.HTTPError, requests.exceptions.RetryError:
             import traceback
             traceback.print_exc()
@@ -102,6 +115,9 @@ def main(proxied_maints_json="proxied-maints.json"):
 
     with open(proxied_maints_json, "w") as pm_f:
         json.dump(maints, pm_f, indent=2)
+
+    with open(last_pr, "w") as f:
+        f.write(str(last_pr_num))
 
     print("")
     return 0
