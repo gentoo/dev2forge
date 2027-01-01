@@ -1,8 +1,4 @@
-ifeq ($(PUPPET_PATH),)
 PUPPET_PATH := ../puppet/
-else
-PUPPET_PATH := $(PUPPET_PATH)/
-endif
 
 default: devs.ldif projects.xml
 	+$(MAKE) -C codeberg default
